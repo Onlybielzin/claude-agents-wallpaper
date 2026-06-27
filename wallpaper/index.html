@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8">
+    <title>Claude Agents Graph</title>
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: transparent;   /* deixa a imagem que cicla aparecer atrás */
+        }
+        /* scrim escuro semi-transparente: a imagem aparece, mas o grafo fica legível.
+           Vira opaco se ?bg=solid for passado na URL. */
+        #bg {
+            position: fixed;
+            inset: 0;
+            /* scrim leve: deixa a imagem do Pinterest bem visível, só um leve
+               escurecimento/vinheta pra manter o grafo legível. */
+            /* leve filtro escuro uniforme + vinheta sutil — a imagem aparece,
+               mas escurecida o suficiente pro grafo se destacar. */
+            background:
+                radial-gradient(140% 140% at 50% 45%,
+                    rgba(6,8,12,0.30) 0%,
+                    rgba(6,8,12,0.40) 60%,
+                    rgba(3,4,7,0.55) 100%);
+            z-index: 0;
+        }
+        body.solid #bg {
+            background:
+                radial-gradient(120% 120% at 50% 40%, #15191f 0%, #0b0d10 55%, #07080a 100%);
+        }
+        canvas {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            display: block;
+        }
+        #status {
+            position: fixed;
+            left: 18px;
+            top: 12px;
+            z-index: 2;
+            font: 12px/1.4 ui-monospace, "JetBrains Mono", monospace;
+            color: rgba(170, 180, 195, 0.45);
+            letter-spacing: 0.3px;
+            user-select: none;
+        }
+        #status b { color: rgba(120, 200, 255, 0.75); font-weight: 600; }
+    </style>
+</head>
+<body>
+    <div id="bg"></div>
+    <canvas id="c"></canvas>
+    <div id="status">conectando…</div>
+
+    <script>
+        // endpoint: querystring (?endpoint=...) tem prioridade; senão padrão
+        (function () {
+            var q = new URLSearchParams(location.search);
+            window.WPA_ENDPOINT = q.get("endpoint") || "http://127.0.0.1:8787/graph.json";
+            // ?bg=solid -> fundo opaco (esconde a imagem que cicla)
+            if (q.get("bg") === "solid") document.body.classList.add("solid");
+        })();
+        window.wallpaperPropertyListener = {
+            applyUserProperties: function (props) {
+                if (props && props.endpoint && props.endpoint.value) {
+                    window.WPA_ENDPOINT = props.endpoint.value;
+                }
+            }
+        };
+    </script>
+    <script src="js/graph.js"></script>
+</body>
+</html>

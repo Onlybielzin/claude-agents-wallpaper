@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8">
+    <title>Claude Agents Wallpaper — Painel</title>
+    <link rel="stylesheet" href="panel.css">
+</head>
+<body>
+    <header>
+        <div class="brand">◐ Claude Agents Wallpaper</div>
+        <nav class="tabs">
+            <button class="tab active" data-tab="wallpaper">Buscar</button>
+            <button class="tab" data-tab="gallery">Baixados</button>
+            <button class="tab" data-tab="config">Config</button>
+        </nav>
+    </header>
+
+    <!-- ABA WALLPAPER -->
+    <section id="tab-wallpaper" class="tab-panel active">
+        <div class="searchbar">
+            <input id="vibe" type="text" placeholder="buscar no Pinterest… (dica: inclua 'wallpaper' ou 'landscape' p/ mais resultados horizontais)" autofocus>
+            <input id="count" type="number" min="4" max="40" value="12" title="quantos candidatos">
+            <button id="btn-search">Buscar</button>
+        </div>
+        <div id="search-status" class="status"></div>
+        <div id="grid" class="grid"></div>
+        <div class="actionbar">
+            <button class="secondary" id="s-all">Selecionar tudo</button>
+            <button class="secondary" id="s-none">Limpar</button>
+            <span id="sel-count">0 selecionados</span>
+            <button id="btn-add" disabled>Adicionar ao ciclo</button>
+        </div>
+    </section>
+
+    <!-- ABA BAIXADOS (wallpapers no ciclo) -->
+    <section id="tab-gallery" class="tab-panel">
+        <div class="searchbar" style="align-items:center;">
+            <button class="secondary" id="g-all">Selecionar tudo</button>
+            <button class="secondary" id="g-none">Limpar</button>
+            <button class="secondary" id="g-refresh">Atualizar</button>
+            <span id="g-head" class="status" style="margin:0 0 0 auto;"></span>
+        </div>
+        <div id="gallery-status" class="status"></div>
+        <div id="gallery-grid" class="grid"></div>
+        <div class="actionbar">
+            <span id="g-sel">0 selecionados</span>
+            <button id="g-remove" class="danger" disabled>Remover do ciclo</button>
+        </div>
+    </section>
+
+    <!-- ABA CONFIG -->
+    <section id="tab-config" class="tab-panel">
+        <label class="mon" id="graph-toggle">
+            <input type="checkbox" id="graph-enabled" checked>
+            <span class="name">Mostrar o grafo de agentes</span>
+            <span class="res">liga/desliga as bolinhas dos agentes</span>
+        </label>
+        <label class="mon" id="cycle-row">
+            <span class="name">Trocar wallpaper a cada</span>
+            <input type="number" id="cycle-min" min="1" max="240" value="5"
+                   style="width:70px; text-align:center; background:var(--bg); color:var(--fg); border:1px solid var(--line); border-radius:8px; padding:8px;">
+            <span class="res">minutos</span>
+        </label>
+        <h2 style="margin-top:18px;">Em quais monitores</h2>
+        <div id="monitors" class="monitors"></div>
+        <div class="actionbar">
+            <span id="cfg-status" class="status"></span>
+            <button id="btn-apply">Aplicar</button>
+        </div>
+    </section>
+
+    <script src="panel.js"></script>
+</body>
+</html>

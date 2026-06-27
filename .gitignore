@@ -1,0 +1,11 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Runtime / logs
+*.log
+/tmp/
+
+# Config de runtime (gerado por máquina; não versionar)
+# ~/.config/wpa/config.json fica fora do repo de qualquer forma
