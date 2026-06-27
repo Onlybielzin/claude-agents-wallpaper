@@ -1,3 +1,5 @@
+<img src="assets/icon.png" width="84" align="right" alt="VingsForge">
+
 # Claude Agents Wallpaper
 
 Wallpaper animado para **Hyprland/Wayland** que mostra **ao vivo os agentes e
@@ -55,6 +57,23 @@ sudo pacman -S python-gobject gtk4 gtk4-layer-shell webkitgtk-6.0 imagemagick
 ```
 
 Hyprland/Wayland. Sem dependências Python além da stdlib.
+
+## Instalar
+
+```bash
+git clone https://github.com/Onlybielzin/claude-agents-wallpaper.git
+cd claude-agents-wallpaper
+./install.sh
+```
+
+`install.sh` (idempotente) cria os symlinks em `~/.local/bin` (`wpa-start`,
+`wpa-graph`, `wpa-cycle`, `wpa-panel`), instala o ícone do app, a entrada
+`.desktop` (launcher) e as linhas de autostart no Hyprland. Atalho sugerido em
+`~/.config/hypr/bindings.conf`:
+
+```
+bindd = SUPER ALT, W, Wallpaper panel, exec, wpa-panel
+```
 
 ## Rodar
 

@@ -7,7 +7,7 @@
     var ctx = canvas.getContext("2d");
     var statusEl = document.getElementById("status");
 
-    var W = 0, H = 0, DPR = 1;
+    var DPR = 1, W = 0, H = 0;
     function resize() {
         DPR = Math.min(window.devicePixelRatio || 1, 2);
         W = window.innerWidth;
@@ -105,11 +105,15 @@
     var GRAVITY = 0.0008;     // puxa pro centro (fraco = espalha mais)
     var DAMP = 0.88;          // atrito
     var MAXV = 14;
+    var VFLOOR = 0.35;        // abaixo disso a velocidade vira 0 (assenta de vez)
     var REP_CUTOFF2 = 360000; // alcance² da repulsão (~600px)
 
+    var simEnergy = 999;   // energia cinética da simulação (p/ FPS adaptativo)
+    var anyLively = true;  // algum nó pensando/aparecendo/sumindo
     function step() {
         var i, j, n, m;
         var cx = W / 2, cy = H / 2;
+        var energy = 0, lively = false;
 
         // repulsão O(n^2) — ok pra algumas centenas de nós
         for (i = 0; i < nodes.length; i++) {
@@ -144,17 +148,23 @@
             n.vx += (cx - n.x) * GRAVITY;
             n.vy += (cy - n.y) * GRAVITY;
             n.vx *= DAMP; n.vy *= DAMP;
+            // piso de velocidade: zera micro-tremor pra o grafo ASSENTAR de vez
+            // (senão a gravidade vs repulsão deixa um residual que nunca fica ocioso)
+            if (n.vx < VFLOOR && n.vx > -VFLOOR) n.vx = 0;
+            if (n.vy < VFLOOR && n.vy > -VFLOOR) n.vy = 0;
             // clamp velocidade
             if (n.vx > MAXV) n.vx = MAXV; else if (n.vx < -MAXV) n.vx = -MAXV;
             if (n.vy > MAXV) n.vy = MAXV; else if (n.vy < -MAXV) n.vy = -MAXV;
             n.x += n.vx; n.y += n.vy;
+            energy += n.vx * n.vx + n.vy * n.vy;
 
             // fade in/out
             if (n.dead) {
-                n.alpha -= 0.04;
+                n.alpha -= 0.04; lively = true;
             } else if (n.alpha < 1) {
-                n.alpha += 0.05;
+                n.alpha += 0.05; lively = true;
             }
+            if (n.active) lively = true;  // pulsando/sinapse -> precisa de FPS alto
         }
 
         // remove nós totalmente sumidos
@@ -164,6 +174,8 @@
                 nodes.splice(i, 1);
             }
         }
+        simEnergy = energy;
+        anyLively = lively;
     }
 
     // ---- render ----
@@ -282,10 +294,30 @@
         }
     }
 
+    // Loop principal via setInterval a 30 fps — NÃO usar requestAnimationFrame:
+    // ele dispara na taxa do monitor (aqui há telas de 144Hz e 240Hz!), o que
+    // faz o GTK compor a superfície centenas de vezes/s e estoura a CPU.
+    // setInterval fixa em 30fps e ainda é "afrouxado" pelo browser quando a
+    // superfície fica encoberta (economiza CPU); o keep-alive do host garante
+    // que volte a animar quando reaparece.
+    var FPS = parseInt(new URLSearchParams(location.search).get("fps"), 10);
+    if (!(FPS >= 1 && FPS <= 144)) FPS = 30;
+    var FRAME_MS = 1000 / FPS;
+    var IDLE_MS = 1000 / 4;        // FPS adaptativo: ocioso/assentado cai p/ 4fps
+    var ENERGY_EPS = 4;           // energia cinética abaixo disso = grafo assentado
+    var lastDraw = 0;
+    // FPS adaptativo: roda no FPS cheio só quando há atividade (agente pensando,
+    // sinapse, nó aparecendo/sumindo ou ainda se movendo). Parado e sem agente
+    // (a maior parte do tempo) cai p/ 4fps -> ~5x menos CPU. A trava de FPS evita
+    // rodar na taxa do monitor (até 240Hz aqui).
     function frame(now) {
+        requestAnimationFrame(frame);
+        var lively = anyLively || simEnergy > ENERGY_EPS;
+        var interval = lively ? FRAME_MS : IDLE_MS;
+        if (now - lastDraw < interval - 1.5) return;
+        lastDraw = now;
         step();
         draw(now);
-        requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
 

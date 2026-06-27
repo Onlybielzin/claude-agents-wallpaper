@@ -21,7 +21,8 @@ header {
     padding: 12px 18px; border-bottom: 1px solid var(--line);
     background: var(--bg2);
 }
-.brand { font-weight: 600; letter-spacing: .3px; color: var(--accent); }
+.brand { font-weight: 600; letter-spacing: .3px; color: var(--accent); display: flex; align-items: center; gap: 9px; }
+.brand-icon { width: 22px; height: 22px; display: block; }
 .tabs { display: flex; gap: 4px; }
 .tab {
     background: transparent; border: 0; color: var(--dim);

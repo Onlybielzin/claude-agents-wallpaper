@@ -40,7 +40,17 @@ if [[ "$STATE" == "OFF" ]]; then
   exit 0
 fi
 
-URL="file://$DIR/wallpaper/index.html?endpoint=http://127.0.0.1:$PORT/graph.json"
+FPS="$(python3 - "$CFG" <<'PY'
+import json, sys
+try:
+    c = json.load(open(sys.argv[1])); f = int(c.get("fps", 30))
+    print(f if 1 <= f <= 144 else 30)
+except Exception:
+    print(30)
+PY
+)"
+
+URL="file://$DIR/wallpaper/index.html?endpoint=http://127.0.0.1:$PORT/graph.json&fps=$FPS"
 MON_ARG=""
 [[ "$STATE" != "ALL" ]] && MON_ARG="$STATE"
 

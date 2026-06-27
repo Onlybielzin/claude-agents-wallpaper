@@ -3,11 +3,12 @@
 <head>
     <meta charset="utf-8">
     <title>Claude Agents Wallpaper — Painel</title>
+    <link rel="icon" href="/icon.png">
     <link rel="stylesheet" href="panel.css">
 </head>
 <body>
     <header>
-        <div class="brand">◐ Claude Agents Wallpaper</div>
+        <div class="brand"><img src="/icon.png" alt="" class="brand-icon"> Claude Agents Wallpaper</div>
         <nav class="tabs">
             <button class="tab active" data-tab="wallpaper">Buscar</button>
             <button class="tab" data-tab="gallery">Baixados</button>
@@ -60,6 +61,12 @@
             <input type="number" id="cycle-min" min="1" max="240" value="5"
                    style="width:70px; text-align:center; background:var(--bg); color:var(--fg); border:1px solid var(--line); border-radius:8px; padding:8px;">
             <span class="res">minutos</span>
+        </label>
+        <label class="mon" id="fps-row">
+            <span class="name">FPS do grafo</span>
+            <input type="number" id="fps" min="1" max="144" value="30"
+                   style="width:70px; text-align:center; background:var(--bg); color:var(--fg); border:1px solid var(--line); border-radius:8px; padding:8px;">
+            <span class="res">menos FPS = menos CPU (15–30 é suave o bastante)</span>
         </label>
         <h2 style="margin-top:18px;">Em quais monitores</h2>
         <div id="monitors" class="monitors"></div>

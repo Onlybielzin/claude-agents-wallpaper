@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Claude Agents Wallpaper
+GenericName=Wallpaper Panel
+Comment=Painel do wallpaper de agentes — busca de wallpaper, monitores, FPS
+Exec=/home/vings/.local/bin/wpa-panel
+Icon=dev.wpa.panel
+Terminal=false
+Categories=Utility;Settings;
+Keywords=wallpaper;claude;agents;graph;
+StartupNotify=true
+StartupWMClass=dev.wpa.panel

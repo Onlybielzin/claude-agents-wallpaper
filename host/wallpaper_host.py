@@ -59,8 +59,20 @@ class WallpaperApp(Gtk.Application):
             self.quit()
         else:
             print(f"[host] {made} superfície(s) de wallpaper criada(s)")
+        # keep-alive: nudge LENTO (1/s) só pra o WebKit não "congelar" o render
+        # de vez quando a superfície fica encoberta e não retoma. O RAF (limitado
+        # a 30fps no JS) cuida da animação quando visível.
+        GLib.timeout_add(1000, self._keepalive)
         # mantém o processo vivo
         self.hold()
+
+    def _keepalive(self):
+        for w in self.windows:
+            w.queue_draw()
+            child = w.get_child()
+            if child is not None:
+                child.queue_draw()
+        return True  # repete
 
     def _make_surface(self, monitor, conn):
         win = Gtk.ApplicationWindow(application=self)

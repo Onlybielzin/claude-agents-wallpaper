@@ -177,6 +177,7 @@ function loadMonitors() {
     fetch("/api/monitors").then(r => r.json()).then(function (res) {
         document.getElementById("graph-enabled").checked = res.graphEnabled !== false;
         document.getElementById("cycle-min").value = Math.round((res.cycleSeconds || 300) / 60);
+        document.getElementById("fps").value = res.fps || 30;
         monBox.innerHTML = "";
         var enabled = new Set(res.enabled || []);
         (res.monitors || []).forEach(function (m) {
@@ -198,15 +199,16 @@ document.getElementById("btn-apply").addEventListener("click", function () {
     var graphEnabled = document.getElementById("graph-enabled").checked;
     var cycleMin = parseInt(document.getElementById("cycle-min").value, 10) || 5;
     var cycleSeconds = Math.max(cycleMin, 1) * 60;
+    var fps = Math.min(Math.max(parseInt(document.getElementById("fps").value, 10) || 30, 1), 144);
     var st = document.getElementById("cfg-status");
     st.textContent = "aplicando…";
     fetch("/api/monitors", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ enabled: enabled, graphEnabled: graphEnabled, cycleSeconds: cycleSeconds })
+        body: JSON.stringify({ enabled: enabled, graphEnabled: graphEnabled, cycleSeconds: cycleSeconds, fps: fps })
     }).then(r => r.json()).then(function () {
         var msg = !graphEnabled ? "grafo desligado"
             : (enabled.length ? "grafo em: " + enabled.join(", ") : "nenhum monitor selecionado");
-        st.textContent = "✓ " + msg + " · troca a cada " + cycleMin + " min";
+        st.textContent = "✓ " + msg + " · " + cycleMin + " min · " + fps + " fps";
     }).catch(function () { st.textContent = "erro ao aplicar"; });
 });
 

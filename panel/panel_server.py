@@ -257,6 +257,12 @@ class Handler(BaseHTTPRequestHandler):
             return self._static("panel.js", "application/javascript")
         if path == "/panel.css":
             return self._static("panel.css", "text/css")
+        if path == "/icon.png":
+            try:
+                with open(os.path.join(ROOT, "assets", "icon.png"), "rb") as f:
+                    return self._send(200, f.read(), "image/png")
+            except Exception:
+                return self._send(404, b"no", "text/plain")
         if path == "/api/monitors":
             cfg = load_config()
             mons = list_monitors()
@@ -265,7 +271,8 @@ class Handler(BaseHTTPRequestHandler):
                 enabled = [m["name"] for m in mons]  # padrão: todos
             return self._send(200, {"monitors": mons, "enabled": enabled,
                                     "graphEnabled": cfg.get("graphEnabled", True),
-                                    "cycleSeconds": int(cfg.get("cycleSeconds", 300))})
+                                    "cycleSeconds": int(cfg.get("cycleSeconds", 300)),
+                                    "fps": int(cfg.get("fps", 30))})
         if path.startswith("/api/thumb/"):
             img_id = path.rsplit("/", 1)[-1]
             p = staged_path(img_id)
@@ -294,6 +301,13 @@ class Handler(BaseHTTPRequestHandler):
             cfg["monitors"] = [str(m) for m in data.get("enabled", [])]
             if "graphEnabled" in data:
                 cfg["graphEnabled"] = bool(data.get("graphEnabled"))
+            if "fps" in data:
+                try:
+                    f = int(data.get("fps"))
+                    if 1 <= f <= 144:
+                        cfg["fps"] = f
+                except (TypeError, ValueError):
+                    pass
             cycle_changed = False
             if "cycleSeconds" in data:
                 try:
