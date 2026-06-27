@@ -49,6 +49,44 @@ Pinterest, gerenciar o ciclo de imagens e configurar tudo.
 > crasha neste setup (Wayland+NVIDIA: *"close symbol missing"* do `libcef.so`).
 > O host em GTK4+WebKit é leve, é layer-shell de verdade, e reaproveita a página web.
 
+## Stack — tudo que o projeto usa
+
+Sem framework, **zero dependências pip** e **zero bibliotecas JS externas** (nada de CDN).
+
+**Linguagens**
+- Python 3 (apenas a stdlib)
+- JavaScript (vanilla, ES5) + HTML5 **Canvas 2D** + CSS
+- Bash (scripts de start/restart/ciclo/install)
+
+**GUI & renderização**
+- **GTK 4** via PyGObject (`gi`)
+- **WebKitGTK 6.0** (motor web que renderiza a página)
+- **gtk4-layer-shell** (`wlr-layer-shell`) — ancora o wallpaper na camada de fundo
+- Compositing com 1 processo WebKit compartilhado entre monitores (`related_view`)
+
+**Python stdlib** (sem pip): `http.server`, `json`, `subprocess`, `glob`,
+`hashlib`, `shutil`, `urllib`, `re`, `os`, `time`, `argparse`.
+
+**Sistema / Wayland**
+- **Hyprland** + `hyprctl` (monitores, regras de janela, keybind)
+- **wlr-layer-shell** (camada bottom, transparente)
+- `swaybg` (imagem de fundo, por baixo do grafo)
+- `grim` (captura de tela — só em dev/verificação)
+
+**Ferramentas externas**
+- **gallery-dl** — baixa wallpapers do Pinterest (busca)
+- **ImageMagick** (`convert`, `identify`) — redimensiona ícones e lê dimensões
+- `gtk-update-icon-cache`, `update-desktop-database` — usados no `install.sh`
+
+**Integração**
+- **Claude Code** — fonte de dados: lê (só leitura) `~/.claude/projects/**`
+- **Omarchy** — `wallpaper-cycle` + pasta de `backgrounds` do tema
+- `claude` CLI (`-p`) — IA opcional pra interpretar a busca (atualmente desativada)
+
+**Empacotamento**
+- Entrada `.desktop` + ícone no tema **hicolor** (app no launcher/taskbar)
+- `install.sh` idempotente (symlinks, ícone, launcher, autostart)
+
 ## Pré-requisitos (Arch)
 
 ```bash
